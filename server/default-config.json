@@ -1,0 +1,542 @@
+{
+  "port": 8765,
+  "obs": {
+    "host": "127.0.0.1",
+    "port": 4455,
+    "password": ""
+  },
+  "pages": [
+    {
+      "id": "main",
+      "name": "Main",
+      "rows": 3,
+      "cols": 5,
+      "buttons": [
+        {
+          "label": "Play / Pause",
+          "icon": "play",
+          "color": "#e5e5e5",
+          "action": {
+            "type": "media",
+            "key": "playpause"
+          }
+        },
+        {
+          "label": "Previous",
+          "icon": "skip-back",
+          "color": "#e5e5e5",
+          "action": {
+            "type": "media",
+            "key": "prev"
+          }
+        },
+        {
+          "label": "Next",
+          "icon": "skip-forward",
+          "color": "#e5e5e5",
+          "action": {
+            "type": "media",
+            "key": "next"
+          }
+        },
+        {
+          "label": "Volume down",
+          "icon": "volume-1",
+          "color": "#e5e5e5",
+          "action": {
+            "type": "media",
+            "key": "voldown"
+          }
+        },
+        {
+          "label": "Volume up",
+          "icon": "volume-2",
+          "color": "#e5e5e5",
+          "action": {
+            "type": "media",
+            "key": "volup"
+          }
+        },
+        {
+          "label": "Mute",
+          "icon": "volume-x",
+          "color": "#f87171",
+          "action": {
+            "type": "media",
+            "key": "mute"
+          }
+        },
+        {
+          "label": "Desktop",
+          "icon": "monitor",
+          "color": "#e5e5e5",
+          "action": {
+            "type": "hotkey",
+            "keys": "win+d"
+          }
+        },
+        {
+          "label": "Screenshot",
+          "icon": "scissors",
+          "color": "#e5e5e5",
+          "action": {
+            "type": "hotkey",
+            "keys": "win+shift+s"
+          }
+        },
+        {
+          "label": "Task Manager",
+          "icon": "activity",
+          "color": "#e5e5e5",
+          "action": {
+            "type": "hotkey",
+            "keys": "ctrl+shift+esc"
+          }
+        },
+        {
+          "label": "Lock PC",
+          "icon": "lock",
+          "color": "#f87171",
+          "action": {
+            "type": "command",
+            "cmd": "rundll32.exe user32.dll,LockWorkStation",
+            "shell": "cmd"
+          }
+        },
+        {
+          "label": "Copy",
+          "icon": "copy",
+          "color": "#e5e5e5",
+          "action": {
+            "type": "hotkey",
+            "keys": "ctrl+c"
+          }
+        },
+        {
+          "label": "Paste",
+          "icon": "clipboard-paste",
+          "color": "#e5e5e5",
+          "action": {
+            "type": "hotkey",
+            "keys": "ctrl+v"
+          }
+        },
+        {
+          "label": "Undo",
+          "icon": "undo-2",
+          "color": "#e5e5e5",
+          "action": {
+            "type": "hotkey",
+            "keys": "ctrl+z"
+          }
+        },
+        {
+          "label": "Apps",
+          "icon": "layout-grid",
+          "color": "#60a5fa",
+          "action": {
+            "type": "page",
+            "page": "apps"
+          }
+        },
+        {
+          "label": "OBS",
+          "icon": "video",
+          "color": "#60a5fa",
+          "action": {
+            "type": "page",
+            "page": "obs"
+          }
+        }
+      ]
+    },
+    {
+      "id": "apps",
+      "name": "Apps",
+      "rows": 3,
+      "cols": 6,
+      "buttons": [
+        {
+          "label": "Browser",
+          "icon": "globe",
+          "color": "#e5e5e5",
+          "action": {
+            "type": "launch",
+            "target": "https://www.google.com"
+          }
+        },
+        {
+          "label": "Notepad",
+          "icon": "notepad-text",
+          "color": "#e5e5e5",
+          "action": {
+            "type": "launch",
+            "target": "notepad"
+          }
+        },
+        {
+          "label": "Calculator",
+          "icon": "calculator",
+          "color": "#e5e5e5",
+          "action": {
+            "type": "launch",
+            "target": "calc"
+          }
+        },
+        {
+          "label": "Explorer",
+          "icon": "folder",
+          "color": "#facc15",
+          "action": {
+            "type": "launch",
+            "target": "explorer"
+          }
+        },
+        {
+          "label": "Settings",
+          "icon": "settings",
+          "color": "#e5e5e5",
+          "action": {
+            "type": "launch",
+            "target": "ms-settings:"
+          }
+        },
+        {
+          "label": "Steam",
+          "icon": "gamepad-2",
+          "color": "#66c0f4",
+          "action": {
+            "type": "launch",
+            "target": "steam://open/main"
+          }
+        },
+        {
+          "label": "Spotify",
+          "icon": "music",
+          "color": "#1ed760",
+          "action": {
+            "type": "launch",
+            "target": "https://open.spotify.com"
+          }
+        },
+        {
+          "label": "Discord",
+          "icon": "message-circle",
+          "color": "#7983f5",
+          "action": {
+            "type": "launch",
+            "target": "discord:"
+          }
+        },
+        {
+          "label": "YouTube",
+          "icon": "circle-play",
+          "color": "#ff4e45",
+          "action": {
+            "type": "launch",
+            "target": "https://www.youtube.com"
+          }
+        },
+        {
+          "label": "Terminal",
+          "icon": "square-terminal",
+          "color": "#e5e5e5",
+          "action": {
+            "type": "launch",
+            "target": "wt"
+          }
+        },
+        {
+          "label": "Type greeting",
+          "icon": "type",
+          "color": "#e5e5e5",
+          "action": {
+            "type": "text",
+            "text": "Hello from MobDeck!"
+          }
+        },
+        {
+          "label": "Shrug",
+          "icon": "smile",
+          "color": "#e5e5e5",
+          "action": {
+            "type": "text",
+            "text": "¯\\_(ツ)_/¯"
+          }
+        },
+        {
+          "label": "Snipping Tool",
+          "icon": "scissors",
+          "color": "#f472b6",
+          "fill": false,
+          "action": {
+            "type": "launch",
+            "target": "snippingtool"
+          }
+        },
+        {
+          "label": "Camera",
+          "icon": "camera",
+          "color": "#e5e5e5",
+          "fill": false,
+          "action": {
+            "type": "launch",
+            "target": "microsoft.windows.camera:"
+          }
+        },
+        {
+          "label": "Chrome",
+          "icon": "aperture",
+          "color": "#fbbf24",
+          "fill": false,
+          "action": {
+            "type": "launch",
+            "target": "chrome"
+          }
+        },
+        {
+          "label": "WhatsApp",
+          "icon": "message-circle",
+          "color": "#25d366",
+          "fill": false,
+          "action": {
+            "type": "launch",
+            "target": "whatsapp:"
+          }
+        },
+        null,
+        {
+          "label": "Back",
+          "icon": "arrow-left",
+          "color": "#a3a3a3",
+          "action": {
+            "type": "page",
+            "page": "back"
+          }
+        }
+      ]
+    },
+    {
+      "id": "obs",
+      "name": "OBS",
+      "rows": 3,
+      "cols": 4,
+      "buttons": [
+        {
+          "label": "Scene: Main",
+          "icon": "clapperboard",
+          "color": "#e5e5e5",
+          "action": {
+            "type": "obs",
+            "op": "scene",
+            "name": "Scene"
+          }
+        },
+        {
+          "label": "Scene: BRB",
+          "icon": "coffee",
+          "color": "#e5e5e5",
+          "action": {
+            "type": "obs",
+            "op": "scene",
+            "name": "BRB"
+          }
+        },
+        {
+          "label": "Record",
+          "icon": "circle-dot",
+          "color": "#ef4444",
+          "action": {
+            "type": "obs",
+            "op": "record"
+          }
+        },
+        {
+          "label": "Go live",
+          "icon": "radio",
+          "color": "#ef4444",
+          "action": {
+            "type": "obs",
+            "op": "stream"
+          }
+        },
+        {
+          "label": "Mic",
+          "icon": "mic",
+          "color": "#e5e5e5",
+          "action": {
+            "type": "obs",
+            "op": "mute",
+            "name": "Mic/Aux"
+          }
+        },
+        {
+          "label": "Desktop audio",
+          "icon": "speaker",
+          "color": "#e5e5e5",
+          "action": {
+            "type": "obs",
+            "op": "mute",
+            "name": "Desktop Audio"
+          }
+        },
+        {
+          "label": "Virtual cam",
+          "icon": "camera",
+          "color": "#e5e5e5",
+          "action": {
+            "type": "obs",
+            "op": "virtualcam"
+          }
+        },
+        {
+          "label": "Save replay",
+          "icon": "save",
+          "color": "#e5e5e5",
+          "action": {
+            "type": "obs",
+            "op": "replay"
+          }
+        },
+        {
+          "label": "Pause recording",
+          "icon": "pause",
+          "color": "#e5e5e5",
+          "action": {
+            "type": "obs",
+            "op": "pauseRecord"
+          }
+        },
+        null,
+        null,
+        {
+          "label": "Back",
+          "icon": "arrow-left",
+          "color": "#a3a3a3",
+          "action": {
+            "type": "page",
+            "page": "back"
+          }
+        }
+      ]
+    },
+    {
+      "id": "system",
+      "name": "System",
+      "rows": 2,
+      "cols": 5,
+      "buttons": [
+        {
+          "label": "Brightness −",
+          "icon": "sun-dim",
+          "color": "#e5e5e5",
+          "fill": false,
+          "action": {
+            "type": "system",
+            "setting": "brightness",
+            "mode": "down"
+          }
+        },
+        {
+          "label": "Brightness +",
+          "icon": "sun",
+          "color": "#facc15",
+          "fill": false,
+          "action": {
+            "type": "system",
+            "setting": "brightness",
+            "mode": "up"
+          }
+        },
+        {
+          "label": "Night light",
+          "icon": "moon",
+          "color": "#fb923c",
+          "fill": false,
+          "action": {
+            "type": "system",
+            "setting": "nightlight",
+            "mode": "toggle"
+          }
+        },
+        {
+          "label": "Wi-Fi",
+          "icon": "wifi",
+          "color": "#60a5fa",
+          "fill": false,
+          "action": {
+            "type": "system",
+            "setting": "wifi",
+            "mode": "toggle"
+          }
+        },
+        {
+          "label": "Bluetooth",
+          "icon": "bluetooth",
+          "color": "#818cf8",
+          "fill": false,
+          "action": {
+            "type": "system",
+            "setting": "bluetooth",
+            "mode": "toggle"
+          }
+        },
+        {
+          "label": "Airplane mode",
+          "icon": "plane",
+          "color": "#e5e5e5",
+          "fill": false,
+          "action": {
+            "type": "system",
+            "setting": "airplane",
+            "mode": "toggle"
+          }
+        },
+        {
+          "label": "Hotspot",
+          "icon": "radio-tower",
+          "color": "#34d399",
+          "fill": false,
+          "action": {
+            "type": "system",
+            "setting": "hotspot",
+            "mode": "toggle"
+          }
+        },
+        {
+          "label": "Sleep",
+          "icon": "moon-star",
+          "color": "#a5b4fc",
+          "fill": false,
+          "action": {
+            "type": "system",
+            "setting": "power",
+            "mode": "sleep"
+          }
+        },
+        {
+          "label": "Restart",
+          "icon": "rotate-cw",
+          "color": "#fbbf24",
+          "fill": false,
+          "action": {
+            "type": "system",
+            "setting": "power",
+            "mode": "restart"
+          }
+        },
+        {
+          "label": "Shut down",
+          "icon": "power",
+          "color": "#f87171",
+          "fill": false,
+          "action": {
+            "type": "system",
+            "setting": "power",
+            "mode": "shutdown"
+          }
+        }
+      ]
+    }
+  ]
+}

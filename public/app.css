@@ -1,0 +1,626 @@
+:root {
+  --bg: #000;
+  --surface: #0d0d0d;
+  --key: #161616;
+  --key-hi: #1f1f1f;
+  --line: #262626;
+  --text: #f5f5f5;
+  --muted: #8a8a8a;
+  --dim: #525252;
+  --ok: #22c55e;
+  --err: #ef4444;
+  --bar-line: #141414;
+  --key-line: #222;
+  --key-top: #1a1a1a;
+  --key-bot: #121212;
+  --key-down: #262626;
+  --key-label: #d4d4d4;
+  --line-soft: #1c1c1c;
+  --line-strong: #333;
+  --dialog: #0f0f0f;
+  --input: #000;
+  --toast: #1a1a1a;
+  --pad: #0b0b0b;
+  --pad-line: #1f1f1f;
+  --pad-active: #101010;
+  --text-2: #e5e5e5;
+  --on-text: #000;
+  --accent: #e5e5e5;
+  --glass: rgba(18,18,18,.62);
+  --glass-bar: rgba(0,0,0,.55);
+  --bar: 48px;
+  --gap: clamp(6px, 1.4vmin, 12px);
+  --radius: clamp(10px, 2.2vmin, 16px);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+svg.i {
+  width: 1em; height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+/* ------------------------------------------------------------- top bar */
+#bar {
+  height: calc(var(--bar) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) max(8px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-bottom: 1px solid var(--bar-line);
+  background: var(--bg);
+}
+
+.dot {
+  flex: none;
+  width: 7px; height: 7px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--err);
+  transition: background .2s;
+}
+.dot.on { background: var(--ok); }
+
+#tabs {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+#tabs::-webkit-scrollbar { display: none; }
+#tabs button {
+  flex: none;
+  position: relative;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  padding: 0 12px;
+  font: inherit;
+  font-weight: 500;
+  letter-spacing: .01em;
+}
+#tabs button.active { color: var(--text); }
+#tabs button.active::after {
+  content: "";
+  position: absolute;
+  left: 12px; right: 12px; bottom: 0;
+  height: 2px;
+  background: var(--text);
+}
+
+.icon-btn {
+  flex: none;
+  width: 40px; height: 40px;
+  display: grid; place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font-size: 20px;
+}
+.icon-btn:active { background: var(--key); color: var(--text); }
+.edit-only { display: none; }
+body.editing .edit-only { display: grid; }
+body.editing #editBtn { color: var(--text); background: var(--key-hi); }
+
+/* ---------------------------------------------------------------- grid */
+#grid {
+  flex: 1;
+  min-height: 0;
+  padding: var(--gap) max(var(--gap), env(safe-area-inset-right)) max(var(--gap), env(safe-area-inset-bottom)) max(var(--gap), env(safe-area-inset-left));
+  display: grid;
+  gap: var(--gap);
+}
+
+.key {
+  --c: #e5e5e5;
+  position: relative;
+  min-width: 0; min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4px, 1.2vmin, 10px);
+  padding: 8px 6px;
+  border: 1px solid var(--key-line);
+  border-radius: var(--radius);
+  background: linear-gradient(var(--key-top), var(--key-bot));
+  color: var(--c);
+  font: inherit;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
+  transition: transform .08s ease-out, background .08s, border-color .3s;
+  touch-action: manipulation;
+  overflow: hidden;
+}
+.key .glyph { font-size: clamp(22px, calc(var(--k, 26vmin) * .3), 104px); line-height: 1; display: grid; place-items: center; }
+.key .glyph.text { font-size: clamp(20px, calc(var(--k, 26vmin) * .26), 88px); }
+.key .label {
+  max-width: 100%;
+  color: var(--key-label);
+  font-size: clamp(10px, calc(var(--k, 26vmin) * .082), 20px);
+  font-weight: 500;
+  letter-spacing: .01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Filled keys: solid color background, white content */
+.key.fill { background: var(--c); border-color: transparent; color: #fff; }
+.key.fill .label { color: rgba(255,255,255,.92); }
+
+.key.down { transform: scale(.965); background: var(--key-down); }
+.key.fill.down { filter: brightness(1.15); background: var(--c); }
+.key.ok { border-color: var(--ok); transition: border-color 0s; }
+.key.err { border-color: var(--err); transition: border-color 0s; }
+
+.key.empty { background: none; border-color: transparent; box-shadow: none; visibility: hidden; }
+body.editing .key.empty {
+  visibility: visible;
+  border: 1px dashed var(--line-strong);
+  color: var(--dim);
+  font-size: 24px;
+}
+body.editing .key:not(.empty)::after {
+  content: "";
+  position: absolute; inset: 4px;
+  border: 1px dashed rgba(255,255,255,.18);
+  border-radius: calc(var(--radius) - 4px);
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------- misc */
+#notoken {
+  position: fixed; inset: 0;
+  display: grid; place-items: center;
+  background: var(--bg);
+  padding: 24px;
+  z-index: 5;
+}
+#notoken[hidden] { display: none; }
+.card { max-width: 400px; text-align: center; color: var(--muted); }
+.card h1 { color: var(--text); font-size: 20px; font-weight: 600; }
+code { background: var(--key); padding: 2px 6px; border-radius: 4px; color: var(--text); }
+
+
+#toast {
+  position: fixed;
+  left: 50%; bottom: max(16px, env(safe-area-inset-bottom));
+  transform: translate(-50%, 12px);
+  max-width: min(90vw, 480px);
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--toast);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--ok);
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .15s, transform .15s;
+  z-index: 10;
+  white-space: pre-wrap;
+  user-select: text;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+#toast.error { border-left-color: var(--err); }
+
+/* -------------------------------------------------------------- dialogs */
+dialog {
+  width: min(94vw, 460px);
+  max-height: 92vh;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--dialog);
+  color: var(--text);
+  padding: 20px;
+  user-select: text;
+}
+dialog::backdrop { background: rgba(0,0,0,.7); }
+dialog h2 { margin: 0 0 16px; font-size: 16px; font-weight: 600; }
+dialog label { display: block; margin: 0 0 14px; color: var(--muted); font-size: 12px; font-weight: 500; }
+dialog input, dialog select, dialog textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--input);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+}
+dialog input:focus, dialog select:focus, dialog textarea:focus { outline: none; border-color: var(--dim); }
+dialog textarea { min-height: 80px; resize: vertical; }
+dialog input[type=color] { padding: 3px; height: 44px; }
+dialog .help { margin: -8px 0 14px; font-size: 12px; color: var(--dim); }
+.row { display: flex; gap: 10px; align-items: flex-end; }
+.grow { flex: 1; }
+.color-field { width: 64px; }
+.check { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: 14px; }
+.check input { width: auto; margin: 0; }
+
+.icon-pick {
+  width: 64px; height: 44px;
+  margin-top: 6px;
+  display: grid; place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--input);
+  color: var(--text);
+  font-size: 22px;
+}
+
+.actions { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+.actions button, .btn {
+  padding: 9px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 500;
+}
+.actions .primary { background: var(--text); border-color: var(--text); color: var(--on-text); }
+.actions .danger { color: #f87171; }
+
+/* icon picker */
+#iconDlg { width: min(96vw, 560px); }
+#iconSearch { margin: 0 0 12px; }
+#iconGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  gap: 6px;
+  max-height: 52vh;
+  overflow-y: auto;
+}
+#iconGrid button {
+  aspect-ratio: 1;
+  display: grid; place-items: center;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--key);
+  color: var(--text);
+  font-size: 22px;
+}
+#iconGrid button.sel { border-color: var(--text); }
+#iconCount { font-size: 12px; color: var(--dim); margin: 8px 0 0; }
+
+/* Native Android app: already fullscreen + landscape, so hide those buttons */
+body.native-app #fsBtn, body.native-app #rotateBtn { display: none; }
+
+/* ------------------------------------------------------- trackpad mode */
+.pad-only { display: none; }
+body.pad-mode .pad-only { display: block; }
+body.pad-mode #tabs,
+body.pad-mode #editBtn,
+body.pad-mode .edit-only { display: none !important; }
+#padTitle { flex: 1; font-weight: 500; color: var(--text); }
+
+#pad {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  padding: var(--gap) max(var(--gap), env(safe-area-inset-right)) max(var(--gap), env(safe-area-inset-bottom)) max(var(--gap), env(safe-area-inset-left));
+}
+#pad[hidden] { display: none; }
+
+#keyRow {
+  flex: none;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+#keyRow::-webkit-scrollbar { display: none; }
+#keyRow button {
+  flex: none;
+  min-width: 44px;
+  height: 38px;
+  padding: 0 12px;
+  display: grid; place-items: center;
+  border: 1px solid var(--key-line);
+  border-radius: 8px;
+  background: var(--key);
+  color: var(--key-label);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  font-size: 13px;
+}
+#keyRow button svg { font-size: 17px; }
+#keyRow button:active { background: var(--key-down); }
+#keyRow button.on { background: var(--text); color: var(--on-text); border-color: var(--text); }
+
+#padSurface {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: grid;
+  place-items: end center;
+  border: 1px solid var(--pad-line);
+  border-radius: var(--radius);
+  background: var(--pad);
+  touch-action: none;
+}
+#padSurface.active { background: var(--pad-active); }
+#padSurface .hint {
+  margin: 0 0 12px;
+  padding: 0 16px;
+  text-align: center;
+  color: var(--dim);
+  font-size: 12px;
+  pointer-events: none;
+}
+
+#mouseBtns {
+  flex: none;
+  height: clamp(44px, 12vh, 64px);
+  display: grid;
+  grid-template-columns: 1fr 56px 1fr;
+  gap: var(--gap);
+}
+#mouseBtns button {
+  border: 1px solid var(--key-line);
+  border-radius: var(--radius);
+  background: linear-gradient(var(--key-top), var(--key-bot));
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  touch-action: none;
+}
+#mouseBtns button.mid::before {
+  content: "";
+  display: block;
+  width: 4px; height: 18px;
+  margin: auto;
+  border-radius: 2px;
+  background: var(--line-strong);
+}
+#mouseBtns button.down { background: var(--key-down); color: var(--text); }
+
+#kbInput {
+  position: fixed;
+  left: 0; bottom: 0;
+  width: 1px; height: 1px;
+  opacity: 0;
+  border: 0;
+  padding: 0;
+  font-size: 16px; /* stops Android zooming in on focus */
+}
+
+/* Page layout: header on top, deck or trackpad fills the rest (works without dvh units) */
+body { display: flex; flex-direction: column; }
+#bar { flex: none; }
+#grid[hidden] { display: none; }
+#sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* --------------------------------------------- connection button + screen */
+#connBtn {
+  flex: none;
+  height: 100%;
+  display: flex; align-items: center; gap: 8px;
+  padding: 0 14px 0 0;
+  background: none; border: 0;
+  color: var(--muted);
+  font: inherit; font-size: 12px; font-weight: 500; letter-spacing: .02em;
+}
+#connBtn .dot { margin: 0; }
+#connInfo {
+  display: grid; grid-template-columns: auto 1fr; gap: 6px 16px;
+  margin: 0 0 18px; font-size: 13px;
+}
+#connInfo dt { color: var(--muted); }
+#connInfo dd { margin: 0; color: var(--text-2); overflow-wrap: anywhere; }
+/* Landscape phones are short: info on the left, settings on the right. */
+#connDlg { width: min(94vw, 780px); padding: 16px 20px; }
+#connForm { display: grid; grid-template-columns: 1fr 1.1fr; column-gap: 28px; align-items: start; }
+#connForm h2, #connForm .actions { grid-column: 1 / -1; }
+#connForm h2 { margin-bottom: 12px; }
+#connInfo { margin: 0; }
+#connControls label { margin-bottom: 10px; }
+#connHelp { margin: 0; }
+@media (orientation: portrait), (max-width: 699px) { #connForm { grid-template-columns: 1fr; } #connInfo { margin-bottom: 16px; } }
+
+/* ------------------------------------------------------------ updates */
+#updBtn { position: relative; }
+#updBtn.has-update::after {
+  content: ''; position: absolute; top: 9px; right: 9px;
+  width: 7px; height: 7px; border-radius: 50%; background: #3b82f6;
+}
+#updInfo { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0 0 14px; font-size: 13px; }
+#updInfo dt { color: var(--muted); }
+#updInfo dd { margin: 0; color: var(--text-2); }
+#updStatus { margin: 0 0 6px; min-height: 16px; }
+
+/* ------------------------------------------------------------ responsive */
+/* Narrow screens: page tabs get their own row under the buttons, so they never get squeezed. */
+@media (max-width: 560px) {
+  #bar { flex-wrap: wrap; height: auto; row-gap: 0; padding-bottom: 0; }
+  #bar > * { height: var(--bar); }
+  #tabs { order: 10; flex: 1 0 100%; height: 42px; margin: 0 -8px 0 -14px; padding-left: 2px; border-top: 1px solid var(--bar-line); }
+  body.pad-mode #tabs { display: none; }
+  #padTitle { flex: 1; }
+}
+/* Spacer that pushes the buttons right when the tabs are on their own row. */
+#barSpacer { flex: 1; display: none; }
+@media (max-width: 560px) { #barSpacer { display: block; } body.pad-mode #barSpacer { display: none; } }
+
+/* Dialogs: when they scroll on short screens, keep Save/Cancel visible at the bottom. */
+dialog { overflow-y: auto; }
+dialog .actions { position: sticky; bottom: -20px; margin: 8px -20px -20px; padding: 12px 20px 16px; background: var(--dialog); border-top: 1px solid var(--line-soft); z-index: 1; }
+#connDlg .actions { bottom: -16px; margin-bottom: -16px; }
+/* Connection screen in a browser: no settings column, so one column. */
+#connForm.no-app { grid-template-columns: 1fr; }
+#connDlg:has(#connForm.no-app) { width: min(94vw, 460px); }
+/* Big screens (tablets, desktop): slightly larger top bar. */
+@media (min-width: 1000px) and (min-height: 700px) {
+  :root { --bar: 56px; }
+  #tabs button { font-size: 16px; }
+}
+
+/* ------------------------------------------------------------- clock */
+#clock {
+  position: fixed; inset: 0; z-index: 1000;
+  display: grid; place-items: center;
+  background: #000; color: #cfcfcf;
+  user-select: none; -webkit-user-select: none; touch-action: none; cursor: none;
+}
+#clock[hidden] { display: none; }
+#clockFace { text-align: center; transition: transform 2s ease; }
+#clockTime {
+  font-size: clamp(64px, 26vmin, 360px); font-weight: 200; line-height: 1;
+  letter-spacing: -.02em; font-variant-numeric: tabular-nums;
+}
+#clockDate { margin-top: 2vmin; font-size: clamp(15px, 4.4vmin, 52px); color: #7a7a7a; }
+#clockStatus { margin-top: 3vmin; font-size: clamp(11px, 2.4vmin, 22px); color: #4a4a4a; }
+#clockStatus.on { color: #3f6f4d; }
+dialog h3.sub { margin: 6px 0 12px; padding-top: 14px; border-top: 1px solid var(--line-soft); font-size: 13px; font-weight: 600; color: var(--muted); }
+
+/* --------------------------------------------------------- wallpaper */
+body.wall-deck, #clock { background-color: #000; background-size: cover; background-position: center; background-repeat: no-repeat; }
+body.wall-deck #bar { background: var(--glass-bar); }
+body.wall-deck .key { background: var(--glass); border-color: rgba(127,127,127,.18); }
+body.wall-deck #padSurface, body.wall-deck #keyRow button:not(.on), body.wall-deck #mouseBtns button:not(.down) { background: var(--glass); }
+#clock { text-shadow: 0 1px 12px rgba(0,0,0,.7); }
+#wallRow { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 8px; }
+#wallPreview {
+  flex: 0 0 132px; aspect-ratio: 16 / 10; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--input) center / cover no-repeat; display: grid; place-items: center;
+  color: var(--dim); font-size: 12px;
+}
+#wallPreview.has span { display: none; }
+#wallCtl { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+#wallCtl .row { display: flex; gap: 8px; flex-wrap: wrap; }
+#wallCtl .btn:disabled { opacity: .4; }
+label.check { display: flex; align-items: center; gap: 10px; color: var(--text); }
+#wallCtl label.check { margin: 0; }
+label.check input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+#wallDark { width: 100%; accent-color: var(--accent); padding: 0; }
+@media (max-width: 420px) { #wallRow { flex-direction: column; } #wallPreview { flex-basis: auto; width: 100%; } }
+body.wall-deck #padSurface.active { background: rgba(32,32,32,.72); }
+
+/* ------------------------------------------------------------- about */
+#about { margin: 0 0 4px; display: flex; flex-direction: column; gap: 4px; color: var(--muted); }
+#about .name { color: var(--text); font-weight: 600; }
+#about a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--dim); }
+#about .heart {
+  width: 1em; height: 1em; vertical-align: -0.15em; margin: 0 1px;
+  color: #e5484d; fill: #e5484d; display: inline-block;
+  transform-origin: 50% 55%; animation: heartbeat 1.2s ease-in-out infinite;
+}
+@keyframes heartbeat {
+  0%, 40%, 100% { transform: scale(1); }
+  10% { transform: scale(1.22); }
+  20% { transform: scale(0.96); }
+  30% { transform: scale(1.14); }
+}
+
+#wallFile { display: none !important; }
+#clock.has-wall #clockTime { color: #fff; }
+#clock.has-wall #clockDate { color: #e0e0e0; }
+#clock.has-wall #clockStatus { color: #bdbdbd; }
+#clock.has-wall #clockStatus.on { color: #7ee2a0; }
+#clock.has-wall #clockFace { text-shadow: 0 2px 18px rgba(0,0,0,.85), 0 0 4px rgba(0,0,0,.6); }
+#clock { transition: opacity .35s ease; }
+#clock.closing { opacity: 0; }
+/* Phone keyboard open (little height left): keep a usable trackpad, drop the extras. */
+@media (max-height: 260px) {
+  #pad { gap: 4px; padding-top: 4px; padding-bottom: 4px; }
+  #mouseBtns, #padSurface .hint { display: none; }
+  #padSurface { min-height: 60px; }
+}
+#clockRow { align-items: flex-end; }
+#clockNowBtn { margin-bottom: 14px; white-space: nowrap; }
+/* Narrow phones (portrait): stack controls, keep buttons on one line each. */
+@media (max-width: 480px) {
+  #clockRow { flex-wrap: wrap; }
+  #clockRow label { flex: 1 1 100%; margin-bottom: 8px; }
+  #clockNowBtn { flex: 1 1 100%; }
+  #wallPreview { max-height: 110px; aspect-ratio: auto; height: 110px; }
+  dialog .actions { flex-wrap: wrap; }
+  dialog .actions .grow { display: none; }
+  dialog .actions button { flex: 1 1 auto; white-space: nowrap; }
+}
+body.pad-mode #bar { flex-wrap: nowrap; }
+
+/* -------------------------------------------------------------- light theme
+   Settings > Theme. The clock screensaver stays dark on purpose (night use). */
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f2f2f0;
+  --surface: #ffffff;
+  --key: #ffffff;
+  --key-hi: #f7f7f5;
+  --line: #d9d9d6;
+  --text: #161616;
+  --muted: #62625f;
+  --dim: #9a9a96;
+  --ok: #16a34a;
+  --err: #dc2626;
+  --bar-line: #e0e0dc;
+  --key-line: #dadad6;
+  --key-top: #ffffff;
+  --key-bot: #f6f6f4;
+  --key-down: #e7e7e3;
+  --key-label: #3a3a38;
+  --line-soft: #e6e6e2;
+  --line-strong: #c4c4c0;
+  --dialog: #fbfbfa;
+  --input: #ffffff;
+  --toast: #ffffff;
+  --pad: #fbfbfa;
+  --pad-line: #dadad6;
+  --pad-active: #f0f0ed;
+  --text-2: #262626;
+  --on-text: #ffffff;
+  --accent: #262626;
+  --glass: rgba(255,255,255,.66);
+  --glass-bar: rgba(255,255,255,.62);
+}
+html[data-theme="light"] .key { box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+/* Very light key colors (white, light grey) would vanish on a light key: use dark ink instead. */
+html[data-theme="light"] .key.pale:not(.fill) { color: var(--text); }
+html[data-theme="light"] .actions .danger, html[data-theme="light"] #connOffBtn { color: #dc2626; }
+html[data-theme="light"] dialog::backdrop { background: rgba(0,0,0,.28); }
+html[data-theme="light"] #toast { box-shadow: 0 4px 16px rgba(0,0,0,.12); }
+html[data-theme="light"] body.wall-deck #padSurface.active { background: rgba(240,240,237,.8); }
+html[data-theme="light"] .key { box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+html[data-theme="light"] body.editing .key:not(.empty)::after { border-color: rgba(0,0,0,.2); }
+
+/* -------------------------------------------- PC settings buttons (state) */
+.key .sys {
+  position: absolute; top: 8px; right: 10px;
+  font-size: clamp(9px, calc(var(--k, 26vmin) * .07), 15px); font-weight: 600;
+  color: var(--muted); font-variant-numeric: tabular-nums; pointer-events: none;
+}
+.key.sys-on .sys::before, .key.sys-off .sys::before {
+  content: ""; display: block; width: 8px; height: 8px; border-radius: 50%;
+}
+.key.sys-on .sys::before { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+.key.sys-off .sys::before { background: transparent; border: 1.5px solid var(--dim); width: 5px; height: 5px; }
+.key.sys-off .glyph { opacity: .45; }

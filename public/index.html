@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#000000">
+  <script>
+    // Theme before first paint (no flash). Settings > Theme: auto (follow the phone), dark or light.
+    (function () {
+      var t = localStorage.getItem('mobdeck.theme') || 'auto';
+      var night = window.MobDeckApp && MobDeckApp.isNight ? MobDeckApp.isNight() : matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = t === 'auto' ? (night ? 'dark' : 'light') : t;
+    })();
+  </script>
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>MobDeck</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header id="bar">
+    <button id="connBtn" title="Connection"><span id="status" class="dot"></span><span id="connLabel">Offline</span></button>
+    <nav id="tabs"></nav>
+    <span id="padTitle" class="pad-only">Trackpad</span>
+    <span id="barSpacer"></span>
+    <button id="modeBtn" class="icon-btn" title="Switch to trackpad"><svg class="i"><use href="#i-mouse-pointer-2"/></svg></button>
+    <button id="pageSettingsBtn" class="icon-btn edit-only" title="Page settings"><svg class="i"><use href="#i-settings-2"/></svg></button>
+    <button id="addPageBtn" class="icon-btn edit-only" title="Add page"><svg class="i"><use href="#i-plus"/></svg></button>
+    <button id="updBtn" class="icon-btn" title="Settings"><svg class="i"><use href="#i-settings"/></svg></button>
+    <button id="editBtn" class="icon-btn" title="Edit layout"><svg class="i"><use href="#i-pencil"/></svg></button>
+    <button id="rotateBtn" class="icon-btn" title="Rotate"><svg class="i"><use href="#i-rotate-ccw-square"/></svg></button>
+    <button id="fsBtn" class="icon-btn" title="Fullscreen"><svg class="i"><use href="#i-maximize"/></svg></button>
+  </header>
+
+  <main id="grid"></main>
+
+  <section id="pad" hidden>
+    <div id="keyRow">
+      <button data-kb title="Phone keyboard"><svg class="i"><use href="#i-keyboard"/></svg></button>
+      <button data-mod="ctrl">Ctrl</button>
+      <button data-mod="alt">Alt</button>
+      <button data-mod="shift">Shift</button>
+      <button data-mod="win">Win</button>
+      <button data-key="esc">Esc</button>
+      <button data-key="tab">Tab</button>
+      <button data-key="enter">Enter</button>
+      <button data-key="backspace" title="Backspace"><svg class="i"><use href="#i-delete"/></svg></button>
+      <button data-key="delete">Del</button>
+      <button data-key="left" title="Left"><svg class="i"><use href="#i-arrow-left"/></svg></button>
+      <button data-key="up" title="Up"><svg class="i"><use href="#i-arrow-up"/></svg></button>
+      <button data-key="down" title="Down"><svg class="i"><use href="#i-arrow-down"/></svg></button>
+      <button data-key="right" title="Right"><svg class="i"><use href="#i-arrow-right"/></svg></button>
+      <button data-key="home">Home</button>
+      <button data-key="end">End</button>
+      <button data-key="pageup">PgUp</button>
+      <button data-key="pagedown">PgDn</button>
+      <button data-key="alt+tab">Alt+Tab</button>
+      <button data-key="alt+f4">Alt+F4</button>
+      <button data-key="printscreen">PrtSc</button>
+      <button data-key="f1">F1</button><button data-key="f2">F2</button><button data-key="f3">F3</button>
+      <button data-key="f4">F4</button><button data-key="f5">F5</button><button data-key="f6">F6</button>
+      <button data-key="f7">F7</button><button data-key="f8">F8</button><button data-key="f9">F9</button>
+      <button data-key="f10">F10</button><button data-key="f11">F11</button><button data-key="f12">F12</button>
+    </div>
+    <div id="padSurface">
+      <p class="hint">Tap to click &middot; two fingers: tap to right-click, swipe to scroll, pinch to zoom &middot; tap then hold to drag</p>
+    </div>
+    <div id="mouseBtns">
+      <button data-btn="left">Left</button>
+      <button data-btn="middle" class="mid" title="Middle click"></button>
+      <button data-btn="right">Right</button>
+    </div>
+    <input id="kbInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type on PC">
+  </section>
+
+  <section id="notoken" hidden>
+    <div class="card">
+      <h1>MobDeck</h1>
+      <p>This device isn't paired yet.</p>
+      <p>Start MobDeck on your PC and open the link it prints, or scan its QR code.</p>
+    </div>
+  </section>
+
+  <div id="toast" role="status"></div>
+
+  <!-- Asks before Sleep / Restart / Shut down, and offers Cancel while a shutdown counts down. -->
+  <dialog id="confirmDlg">
+    <form method="dialog">
+      <h2 id="confirmTitle"></h2>
+      <p class="help" id="confirmText"></p>
+      <div class="actions">
+        <span class="grow"></span>
+        <button value="no" id="confirmNo">Cancel</button>
+        <button value="yes" id="confirmYes" class="primary"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Clock screensaver: shown after the phone is idle; a tap wakes it. -->
+  <div id="clock" hidden>
+    <div id="clockFace">
+      <div id="clockTime"></div>
+      <div id="clockDate"></div>
+      <div id="clockStatus"></div>
+    </div>
+  </div>
+
+  <dialog id="editor">
+    <form id="editorForm" method="dialog">
+      <h2>Edit button</h2>
+      <div class="row">
+        <label>Icon <button type="button" id="iconPickBtn" class="icon-pick"></button></label>
+        <label class="grow">Label <input name="label" maxlength="40" autocomplete="off"></label>
+        <label class="color-field">Color <input name="color" type="color"></label>
+      </div>
+      <label class="check"><input type="checkbox" name="fill"> Fill key with color</label>
+      <label>Action
+        <select name="type">
+          <option value="">None</option>
+          <option value="hotkey">Hotkey</option>
+          <option value="media">Media / volume</option>
+          <option value="launch">Open app / file / website</option>
+          <option value="command">Run command</option>
+          <option value="text">Type text</option>
+          <option value="system">PC settings (Wi-Fi, brightness…)</option>
+          <option value="obs">OBS Studio</option>
+          <option value="page">Go to page</option>
+        </select>
+      </label>
+      <div id="actionFields"></div>
+      <div class="actions">
+        <button type="button" id="deleteBtn" class="danger">Clear</button>
+        <span class="grow"></span>
+        <button type="button" id="testBtn">Test</button>
+        <button type="button" id="cancelBtn">Cancel</button>
+        <button type="submit" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="iconDlg">
+    <h2>Choose icon</h2>
+    <input id="iconSearch" type="search" placeholder="Search icons: play, volume, folder, game…" autocomplete="off">
+    <div id="iconGrid"></div>
+    <p id="iconCount"></p>
+    <div class="actions">
+      <button type="button" id="iconNoneBtn">No icon</button>
+      <span class="grow"></span>
+      <button type="button" id="iconCancelBtn">Cancel</button>
+    </div>
+  </dialog>
+
+  <dialog id="connDlg">
+    <form id="connForm" method="dialog">
+      <h2>Connection</h2>
+      <dl id="connInfo"></dl>
+      <div id="connControls">
+        <label>Connect using
+          <select name="mode">
+            <option value="auto">Automatic: USB cable, else Wi-Fi</option>
+            <option value="usb">USB cable only</option>
+            <option value="wifi">Wi-Fi only (finds the PC by itself)</option>
+            <option value="manual">Wi-Fi, fixed PC address</option>
+          </select>
+        </label>
+        <div class="row">
+          <label class="grow" id="hostField">PC address <input name="host" inputmode="decimal" placeholder="192.168.1.3" autocomplete="off" spellcheck="false"></label>
+          <label style="width:110px">Port <input name="port" type="number" min="1" max="65535" required></label>
+        </div>
+        <p class="help" id="connHelp"></p>
+      </div>
+      <div class="actions">
+        <button type="button" id="connOffBtn" class="danger">Disconnect</button>
+        <span class="grow"></span>
+        <button type="button" id="connCancelBtn" autofocus>Close</button>
+        <button type="submit" class="primary" id="connSaveBtn">Save &amp; reconnect</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="updDlg">
+    <form method="dialog">
+      <h2>Settings</h2>
+      <div class="row" id="clockRow">
+        <label class="grow">Clock screensaver
+          <select id="clockAfterSel">
+            <option value="0">Off</option>
+            <option value="1">After 1 minute idle</option>
+            <option value="2">After 2 minutes idle</option>
+            <option value="5">After 5 minutes idle</option>
+            <option value="10">After 10 minutes idle</option>
+            <option value="30">After 30 minutes idle</option>
+          </select>
+        </label>
+        <button type="button" id="clockNowBtn" class="btn">Show now</button>
+      </div>
+      <label>Theme
+        <select id="themeSel">
+          <option value="auto">Auto (follow the phone)</option>
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+        </select>
+      </label>
+      <h3 class="sub">Wallpaper</h3>
+      <div id="wallRow">
+        <div id="wallPreview"><span>No wallpaper</span></div>
+        <div id="wallCtl">
+          <div class="row">
+            <button type="button" id="wallPick" class="btn">Choose image</button>
+            <button type="button" id="wallRemove" class="btn">Remove</button>
+          </div>
+          <label class="check"><input type="checkbox" id="wallClock"> On the clock screen</label>
+          <label class="check"><input type="checkbox" id="wallDeck"> Behind buttons and trackpad</label>
+          <label>Darken <span id="wallDarkVal"></span>
+            <input type="range" id="wallDark" min="0" max="90" step="5">
+          </label>
+        </div>
+      </div>
+      <input type="file" id="wallFile" accept="image/*" hidden>
+      <h3 class="sub">Updates</h3>
+      <dl id="updInfo"></dl>
+      <p class="help" id="updStatus"></p>
+      <h3 class="sub">About</h3>
+      <p id="about">
+        <span class="name">MobDeck</span>
+        <span class="made">Proudly made with <svg class="i heart" aria-label="love"><use href="#i-heart"/></svg> in India by
+          <a href="https://developerinayat.com" id="devLink" rel="noopener">Developer Inayat</a></span>
+      </p>
+      <div class="actions">
+        <span class="grow"></span>
+        <button type="button" id="updCloseBtn" autofocus>Close</button>
+        <button type="button" id="updInstallBtn" class="primary">Install app update</button>
+        <button type="button" id="updCheckBtn" class="primary">Check for updates</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="pageDlg">
+    <form id="pageForm" method="dialog">
+      <h2>Page settings</h2>
+      <label>Name <input name="name" maxlength="40" required></label>
+      <div class="row">
+        <label class="grow">Rows <input name="rows" type="number" min="1" max="8" required></label>
+        <label class="grow">Columns <input name="cols" type="number" min="1" max="10" required></label>
+      </div>
+      <div class="actions">
+        <button type="button" id="deletePageBtn" class="danger">Delete page</button>
+        <span class="grow"></span>
+        <button type="button" id="pageCancelBtn">Cancel</button>
+        <button type="submit" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
